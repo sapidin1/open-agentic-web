@@ -10,77 +10,186 @@ body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
 main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
 h1{font-size:28px} .card{background:#1e293b;border-radius:14px;padding:16px;margin:14px 0}
 .price{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #334155}
-#log div{margin:8px 0;padding:10px 12px;border-radius:10px}
-.user{background:#2563eb;color:#fff;text-align:right}.agent{background:#334155}
-.trace{font-size:12px;opacity:.75}
-input,button,select{font-size:16px;padding:10px;border-radius:10px;border:1px solid #475569}
-input{width:70%}button{background:#f59e0b;border:0;font-weight:700;cursor:pointer}
-small{opacity:.8}
+a{color:#fbbf24}
+small{opacity:.85}
+.estimate-form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.estimate-form label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.estimate-form input,.estimate-form select,.estimate-form button{font-size:16px;padding:10px;border-radius:10px;border:1px solid #475569}
+.estimate-form input{width:110px}
+.estimate-form button{background:#f59e0b;color:#1f2328;border:0;font-weight:700;cursor:pointer}
+#estimate-result{margin-top:12px}
+/* Assistant layout. Append to the site's stylesheet and set the colors to the site's palette. */
+.assistant { margin-top: 48px; }
+
+/* The runtime reads these variables for its chat, settings and agent panels.
+   The chat background below also uses --ns-bg. White text sits on --ns-primary (the
+   visitor's messages, Send, and the chat form and settings buttons) and on --ns-accent
+   (Send while a turn is steered), so give both at least 4.5:1 contrast with white.
+   --ns-accent also underlines the chat header. */
+#agent-app {
+  --ns-font: system-ui, sans-serif;
+  --ns-bg: #1e293b;
+  --ns-fg: #e2e8f0;
+  --ns-primary: #b45309;
+  --ns-accent: #b45309;
+  --ns-border: #475569;
+  --ns-panelbg: #1e293b;
+  --ns-msgbg: #334155;
+  --ns-muted: #cbd5e1;
+}
+
+.assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* Set the height once the runtime has mounted the chat, so a failed load leaves no
+   empty box. */
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 720px; }
+/* The runtime gives the chat no background of its own. Keep --ns-msgbg different from
+   --ns-bg, or bot replies lose their bubble. */
+#agent-app .ns-chat { background: var(--ns-bg); }
+
+/* Site-wide form rules often stretch the runtime's own controls. Undo them here. */
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+/* Site label rules add margins and bold text, and the inputs inside the labels inherit
+   the weight. */
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+/* Chat forms label radio groups with a legend, so site legend fonts would reach them. */
+#agent-app .ns-w-label { font-family: inherit; }
+/* Site label rules add margins to chat form fields and make their options bold. */
+#agent-app .ns-widget label { margin: 0; }
+#agent-app .ns-w-radio label,
+#agent-app .ns-w-multi label,
+#agent-app .ns-w-toggle { font-weight: 400; }
+/* The runtime sizes radio and multi-choice options but not the checkbox label. */
+#agent-app .ns-w-toggle { font-size: 13px; }
+/* The runtime spaces its buttons with gap. A site's button margin pushes Send below the input. */
+#agent-app button { margin: 0; }
+/* Chat choices are buttons with a light background. A site's button color can hide their
+   titles. */
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+/* A site's button:hover background also reaches the runtime's plain buttons, behind
+   their dark text. Keep the runtime's own backgrounds. */
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover { background: transparent; }
+#agent-app .ns-w-choice:disabled:hover { background: #334155; }
+/* The runtime's message rule hides the partner consent card's own background, and its
+   Decline label then has too little contrast. */
+#agent-app .ns-consent { background: #fffbeb; color: #1f2328; }
+/* While a consent card waits, the status line above it already says "Contacting", though
+   nothing has been sent. Hide it until the visitor answers. */
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+/* Long links in a reply would run out of the bubble on a phone. "anywhere" would also
+   let the consent card's buttons shrink and split their labels. */
+#agent-app .ns-msg { overflow-wrap: break-word; }
+/* On a phone the consent card is too narrow for its three buttons in one row, and
+   "Always allow" breaks onto two lines. Keep each label whole and wrap the row. */
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+
+/* site.js and the runtime add their confirmation dialogs to <body>, outside #agent-app.
+   Site h2 rules reach the heading, and the two buttons touch. A right margin keeps
+   wrapped buttons lined up on the left. */
+body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
+body > dialog button { margin-right: 8px; }
+/* site.js's dialog: the details in two columns, and a plain decline button, so the two
+   choices do not look the same. */
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px system-ui, sans-serif; }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
+.assistant-review dt { font-weight: 600; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review details { margin: 12px 0; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+
+@media (max-width: 760px) {
+  .assistant-panels { grid-template-columns: 1fr; }
+  /* On a phone, each detail goes under its label, so an email is not split. */
+  .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
+  .assistant-review dd { margin-bottom: 8px; }
+}
 </style>
+<script type="module" src="script.js"></script>
+<script type="module" src="site.js"></script>
 </head>
 <body>
 <main>
 <h1>Teknik Berkah Muda</h1>
-<p>Electrical &amp; welding service, Jakarta Barat – Tangerang. This page is an
-<b>open agentic website</b>: its agent network is published as
-<a href="teknik_berkah_muda.network.json" style="color:#fbbf24">teknik_berkah_muda.network.json</a>
-(manifest: <a href="agent-manifest.json" style="color:#fbbf24">agent-manifest.json</a>)
-and runs entirely in your browser. No server, no API key needed.</p>
+<p>Electrical &amp; welding service, Jakarta Barat – Tangerang. Jasa listrik &amp; las.
+This page is an <b>open agentic website</b>: its agent network is published as
+<a href="teknik_berkah_muda.network.json">teknik_berkah_muda.network.json</a>
+(manifest: <a href="agent-manifest.json">agent-manifest.json</a>) and runs in your
+browser with <b>your own LLM key</b> (bring your own key, in ⚙ AI model settings
+below). Your messages, and the page data the assistant reads, go to the LLM
+provider you choose — not to this site's host, which only serves static files.</p>
 
 <div class="card">
-<h2>Transparent starting prices</h2>
-<div class="price"><span>Electrical installation</span><b>from Rp100.000 / point</b></div>
-<div class="price"><span>Fitting / switch / socket</span><b>from Rp60.000 / point</b></div>
-<div class="price"><span>Fence</span><b>from Rp350.000 / m²</b></div>
-<div class="price"><span>Galvanized canopy</span><b>from Rp500.000 / m²</b></div>
+<h2>Transparent starting prices / Harga mulai transparan</h2>
+<div class="price"><span>Electrical installation / Instalasi listrik</span><b>from Rp100.000 / point</b></div>
+<div class="price"><span>Fitting / switch / socket · Fitting / saklar / stop kontak</span><b>from Rp60.000 / point</b></div>
+<div class="price"><span>Fence / Pagar</span><b>from Rp350.000 / m²</b></div>
+<div class="price"><span>Galvanized canopy / Kanopi galvanis</span><b>from Rp500.000 / m²</b></div>
 <p><small>Survey free within 3 km · Rp50.000 (3–10 km) · Rp100.000 (&gt;10 km),
-prepaid and deducted from the bill if the job proceeds. Final quote after survey.</small></p>
+prepaid and deducted from the bill if the job proceeds. Every price is a
+starting price; the final quote is confirmed after survey. No online booking
+or payment on this site.<br>
+Survei gratis ≤3 km · Rp50.000 (3–10 km) · Rp100.000 (&gt;10 km), dibayar di muka
+dan dipotong dari tagihan bila pekerjaan jadi. Semua harga adalah harga mulai;
+harga final dipastikan setelah survei. Tidak ada pemesanan atau pembayaran
+online di situs ini.</small></p>
 </div>
 
 <div class="card">
-<h2>Ask the agent network</h2>
-<div id="log"></div>
-<form id="chat">
-<input id="q" placeholder="berapa harga 4 titik stop kontak?" autocomplete="off">
-<button type="submit">Ask</button>
+<h2>Estimate it yourself / Hitung estimasi sendiri</h2>
+<form id="estimate-form" class="estimate-form">
+<label>Service / Layanan
+<select id="estimate-service">
+<option value="installation_point">Electrical installation / Instalasi listrik (per point)</option>
+<option value="fitting_point">Fitting / switch / socket (per point)</option>
+<option value="fence_m2">Fence / Pagar (per m²)</option>
+<option value="canopy_m2">Galvanized canopy / Kanopi galvanis (per m²)</option>
+</select></label>
+<label>Quantity / Jumlah
+<input id="estimate-quantity" type="number" min="0" step="any" value="4" required></label>
+<label>Distance km / Jarak km (optional)
+<input id="estimate-distance" type="number" min="0" step="any" placeholder="5"></label>
+<button type="submit">Estimate / Hitung</button>
 </form>
-<p><small>Try: “pagar 10 m2 berapa?” · “stop kontak panas dan bau terbakar” · “canopy 12 m2 price?”</small></p>
+<p id="estimate-result" role="status"></p>
+<p><small>The assistant below uses this same estimator and price table.</small></p>
 </div>
 
-<details class="card">
-<summary>⚙ AI model settings (optional, bring your own key)</summary>
-<p><small>Default: deterministic local agents, fully offline. You may save your own
-OpenAI-compatible router URL and key; they stay in this browser session only
-and are never sent to this site's host.</small></p>
-<input id="router" placeholder="Router URL (optional)" style="width:45%">
-<input id="key" type="password" placeholder="Your API key (optional)" style="width:35%">
-<button id="save" type="button">Save in session</button>
-<span id="saved"></span>
-</details>
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask Teknik Berkah Muda / Tanya Teknik Berkah Muda</h2>
+  <p>The assistant explains our electrical and welding services, estimates
+  starting prices and shares the safety checklist, in Indonesian or English.
+  Try: “berapa harga 4 titik stop kontak?” · “pagar 10 m2 berapa?” ·
+  “stop kontak panas dan bau terbakar”.</p>
+  <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+
+<p><small>Safety first: for a hot socket, burning smell or sparks, switch off
+the MCB/breaker first and never open a live panel. Keselamatan dulu: stop
+kontak panas, bau terbakar, atau percikan api — matikan MCB/breaker dulu dan
+jangan membuka panel yang masih bertegangan.</small></p>
 
 <p><small>Open source (MIT). Other agent sites can load this network from its
-manifest and call its read-only actions: list_services, estimate_price,
+manifest and call its read-only actions: get_site_state, estimate_price,
 safety_checklist.</small></p>
 </main>
-<script type="module">
-import { runNetwork } from "./runtime/runtime.js";
-const network = await (await fetch("teknik_berkah_muda.network.json")).json();
-const log = document.getElementById("log");
-function add(cls, html){ const d=document.createElement("div"); d.className=cls; d.innerHTML=html; log.appendChild(d); }
-add("agent", "Hello! I am the service guide agent. Ask me about electrical work, welding, prices, or safety.");
-document.getElementById("chat").addEventListener("submit", (e)=>{
-  e.preventDefault();
-  const q = document.getElementById("q").value.trim(); if(!q) return;
-  add("user", q.replace(/</g,"&lt;"));
-  const r = runNetwork(network, q);
-  add("agent", r.reply + `<div class="trace">agents: ${r.trace.join(" → ")}</div>`);
-  document.getElementById("q").value="";
-});
-document.getElementById("save").addEventListener("click", ()=>{
-  sessionStorage.setItem("byok_router", document.getElementById("router").value);
-  sessionStorage.setItem("byok_key", document.getElementById("key").value);
-  document.getElementById("saved").textContent = "saved for this session";
-});
-</script>
 </body>
 </html>

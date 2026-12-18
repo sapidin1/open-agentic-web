@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "teknik_berkah_muda"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

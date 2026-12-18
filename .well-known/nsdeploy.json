@@ -1,0 +1,18 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "teknik_berkah_muda",
+        "service_guide"
+      ],
+      "front_man": "service_guide",
+      "network": "teknik_berkah_muda",
+      "url": "teknik_berkah_muda"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}
